@@ -1,4 +1,4 @@
-import { Menu, Search, BookOpen, ChevronDown, Library } from 'lucide-react'
+import { Menu, Search, BookOpen, ChevronDown, Library, Settings } from 'lucide-react'
 import { useAppStore } from '@/store/appStore'
 import { useNavigate, useLocation } from 'react-router-dom'
 
@@ -52,6 +52,18 @@ export default function TopBar() {
           aria-label="Library"
         >
           <Library size={18} />
+        </button>
+
+        <button
+          onClick={() => navigate('/settings')}
+          className={`p-1.5 rounded transition-colors ${
+            location.pathname === '/settings'
+              ? 'bg-blue-50 text-blue-600'
+              : 'text-gray-600 hover:bg-gray-100'
+          }`}
+          aria-label="Settings"
+        >
+          <Settings size={18} />
         </button>
 
         <button
