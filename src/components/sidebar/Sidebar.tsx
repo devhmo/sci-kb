@@ -1,12 +1,15 @@
 import { useAppStore } from '@/store/appStore'
 import { useArticleStore } from '@/store/articleStore'
-import { ChevronRight, ChevronDown, ArrowRight } from 'lucide-react'
+import { ChevronRight, ChevronDown, ArrowRight, Clock, Star } from 'lucide-react'
 import { useCallback, useEffect, useRef } from 'react'
+import { useNavigate } from 'react-router-dom'
+import CategoryManager from './CategoryManager'
 
 export default function Sidebar() {
   const { sidebarOpen, sidebarMode, setSidebarMode } = useAppStore()
   const { currentArticle, activeSectionId, expandedSections, toggleSection, setActiveSection } = useArticleStore()
   const navRef = useRef<HTMLDivElement>(null)
+  const navigate = useNavigate()
 
   // Scroll active section into view in the sidebar
   useEffect(() => {
@@ -64,7 +67,7 @@ export default function Sidebar() {
             onClick={handleSectionClick}
           />
         ) : (
-          <MainMenu />
+          <MainMenu onNavigate={navigate} />
         )}
       </div>
     </aside>
@@ -143,7 +146,6 @@ function OutlineItem({
         style={{ paddingLeft: `${depth * 12 + 8}px` }}
         onClick={() => onClick(section.id, section.href)}
       >
-        {/* Expand/collapse toggle for sections with children */}
         {hasChildren ? (
           <button
             onClick={(e) => {
@@ -167,7 +169,6 @@ function OutlineItem({
         <span className="truncate">{section.title}</span>
       </div>
 
-      {/* Children */}
       {hasChildren && isExpanded && (
         <ul className="space-y-0.5">
           {section.children.map((child: any) => (
@@ -189,40 +190,50 @@ function OutlineItem({
 
 // === Main Menu ===
 
-function MainMenu() {
-  const categories = [
-    { name: 'Learning', expanded: false, items: [] },
-    {
-      name: 'Clinical Care',
-      expanded: true,
-      items: ['Overview', 'AI Mode', 'Library', 'Drugs', 'Quick guides', 'Flowcharts', 'Calculators'],
-    },
-    { name: 'Teaching', expanded: false, items: [] },
-    { name: 'Account & settings', expanded: false, items: [] },
-  ]
-
+function MainMenu({ onNavigate }: { onNavigate: (path: string) => void }) {
   return (
-    <nav className="space-y-1">
-      {categories.map((cat) => (
-        <div key={cat.name}>
-          <div className="flex items-center gap-2 py-1.5 px-2 rounded text-sm font-medium text-gray-700 hover:bg-gray-50 cursor-pointer">
-            {cat.expanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
-            {cat.name}
-          </div>
-          {cat.expanded && cat.items.length > 0 && (
-            <ul className="ml-5 space-y-0.5">
-              {cat.items.map((item) => (
-                <li
-                  key={item}
-                  className="py-1 px-2 rounded text-sm text-gray-600 hover:bg-gray-50 cursor-pointer"
-                >
-                  {item}
-                </li>
-              ))}
-            </ul>
-          )}
+    <nav className="space-y-4">
+      {/* Quick links */}
+      <div className="space-y-0.5">
+        <button
+          onClick={() => onNavigate('/')}
+          className="w-full flex items-center gap-2 py-1.5 px-2 rounded text-sm text-gray-600 hover:bg-gray-50 transition-colors"
+        >
+          <span>🏠</span> Home
+        </button>
+        <button
+          onClick={() => onNavigate('/library')}
+          className="w-full flex items-center gap-2 py-1.5 px-2 rounded text-sm text-gray-600 hover:bg-gray-50 transition-colors"
+        >
+          <span>📚</span> Library
+        </button>
+        <button
+          onClick={() => onNavigate('/new')}
+          className="w-full flex items-center gap-2 py-1.5 px-2 rounded text-sm text-gray-600 hover:bg-gray-50 transition-colors"
+        >
+          <span>✏️</span> New Article
+        </button>
+      </div>
+
+      <div className="border-t border-gray-100 pt-3">
+        {/* Categories */}
+        <CategoryManager onSelect={(id) => onNavigate(`/library?category=${id}`)} />
+      </div>
+
+      {/* AMBOSS-style navigation */}
+      <div className="border-t border-gray-100 pt-3">
+        <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wide px-2 mb-2">Content</h3>
+        <div className="space-y-0.5">
+          {['Overview', 'Library', 'Drugs', 'Quick guides', 'Flowcharts', 'Calculators'].map((item) => (
+            <button
+              key={item}
+              className="w-full flex items-center gap-2 py-1.5 px-2 rounded text-sm text-gray-600 hover:bg-gray-50 transition-colors"
+            >
+              {item}
+            </button>
+          ))}
         </div>
-      ))}
+      </div>
     </nav>
   )
 }

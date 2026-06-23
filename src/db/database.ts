@@ -111,4 +111,17 @@ db.version(1).stores({
   internalLinks: 'id, sourceArticleId, targetArticleId',
 })
 
+// Image cache table (separate version for schema evolution)
+db.version(2).stores({
+  articles: 'id, slug, title, categoryId, *tags, *collectionIds, isFavorite, createdAt, updatedAt, lastViewedAt',
+  categories: 'id, slug, name, parentId',
+  tags: 'id, name',
+  collections: 'id, name, parentId',
+  notes: 'id, articleId, sectionId, [articleId+sectionId]',
+  highlights: 'id, articleId, sectionId',
+  references: 'id, articleId, index',
+  internalLinks: 'id, sourceArticleId, targetArticleId',
+  imageCache: 'url, cachedAt',
+})
+
 export { db }
