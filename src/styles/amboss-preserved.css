@@ -1,0 +1,38 @@
+/* amboss-preserved.css — Preserves original AMBOSS styling for known class patterns */
+
+/* InfoBoxes */
+.cave { border-left: 4px solid #dc3545; background: #fff5f5; padding: 1rem; margin: 1rem 0; border-radius: 4px; }
+.merkspruch { border-left: 4px solid #0d6efd; background: #f0f7ff; padding: 1rem; margin: 1rem 0; border-radius: 4px; }
+.wichtig { border-left: 4px solid #ffc107; background: #fffdf0; padding: 1rem; margin: 1rem 0; border-radius: 4px; }
+.unwichtig { border-left: 4px solid #6c757d; background: #f8f9fa; padding: 1rem; margin: 1rem 0; border-radius: 4px; }
+
+/* Highlighted terms */
+.leitwort { font-weight: 600; }
+.imppact1 { color: #d32f2f; font-weight: 600; }
+.imppact2 { color: #e65100; font-weight: 600; }
+.imppact3 { color: #f57c00; }
+.imppact4 { color: #ff8f00; }
+.imppact5 { color: #f9a825; }
+.imppact6 { color: #afb42b; }
+.imppact7 { color: #558b2f; }
+.imppact8 { color: #2e7d32; }
+.imppact9 { color: #1b5e20; }
+
+/* Tooltip links */
+.api.tooltip__link { border-bottom: 1px dotted currentColor; cursor: help; text-decoration: none; color: inherit; }
+.api.tooltip__link:hover { border-bottom-color: #0d6efd; color: #0d6efd; }
+
+/* Same-article links */
+.link--same-article { color: #0d6efd; text-decoration: none; border-bottom: 1px solid rgba(13, 110, 253, 0.3); }
+
+/* Condensed view */
+.condensed-hidden-step1 { /* hidden in step-1 condensed */ }
+.condensed-hidden { /* hidden in condensed mode */ }
+.step-1-condensed .condensed-hidden-step1 { display: none; }
+.step-2-condensed .condensed-hidden { display: none; }
+
+/* Sidebar navigation */
+.da40ddcfaa7e54bc--list { list-style: none; padding: 0; margin: 0; }
+.da40ddcfaa7e54bc--focusStylesLeftBorder { border-left: 3px solid #0d6efd; }
+.da40ddcfaa7e54bc--childList { padding-left: 1rem; }
+.da40ddcfaa7e54bc--subsectionList { padding-left: 1.5rem; }
