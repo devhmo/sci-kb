@@ -1,16 +1,24 @@
-import { useCallback, useRef, useEffect } from 'react'
+// ============================================================================
+// Section Block — Collapsible section with component-based rendering
+// ============================================================================
+
+import { useCallback, useRef, useEffect, useState } from 'react'
 import { useArticleStore, type Section } from '@/store/articleStore'
-import { ChevronDown, ChevronRight, ArrowRight } from 'lucide-react'
+import { ChevronDown, ChevronRight, ArrowRight, StickyNote } from 'lucide-react'
+import { renderHtmlToReact } from './HtmlRenderer'
+import { NoteInput } from './HighlightsNotes'
 
 interface SectionBlockProps {
   section: Section
-  content: string // raw HTML content for this section
+  content: string
+  articleId?: string
 }
 
-export default function SectionBlock({ section, content }: SectionBlockProps) {
+export default function SectionBlock({ section, content, articleId }: SectionBlockProps) {
   const { expandedSections, toggleSection, setActiveSection } = useArticleStore()
   const isExpanded = expandedSections.has(section.id)
   const sectionRef = useRef<HTMLElement>(null)
+  const [showNoteInput, setShowNoteInput] = useState(false)
 
   // Set up intersection observer for scroll spy
   useEffect(() => {
@@ -35,6 +43,9 @@ export default function SectionBlock({ section, content }: SectionBlockProps) {
   const handleToggle = useCallback(() => {
     toggleSection(section.id)
   }, [section.id, toggleSection])
+
+  // Render content using React components instead of dangerouslySetInnerHTML
+  const renderedContent = renderHtmlToReact(content)
 
   return (
     <section
@@ -71,12 +82,40 @@ export default function SectionBlock({ section, content }: SectionBlockProps) {
         {section.level === 3 && (
           <ArrowRight size={12} className="text-gray-300 ml-auto" />
         )}
+
+        {/* Note button */}
+        {articleId && (
+          <button
+            onClick={(e) => {
+              e.stopPropagation()
+              setShowNoteInput(!showNoteInput)
+            }}
+            className="opacity-0 group-hover:opacity-100 p-1 rounded hover:bg-gray-200 transition-all ml-auto"
+            title="Add note"
+          >
+            <StickyNote size={14} className="text-gray-400" />
+          </button>
+        )}
       </div>
 
       {/* Section content */}
       {isExpanded && (
-        <div
-          className="px-4 pb-6 prose prose-sm max-w-none
+        <div className="px-4 pb-6">
+          {/* Note input */}
+          {showNoteInput && articleId && (
+            <NoteInput
+              sectionId={section.id}
+              articleId={articleId}
+              onSave={(content) => {
+                // Save note to DB
+                setShowNoteInput(false)
+              }}
+              onCancel={() => setShowNoteInput(false)}
+            />
+          )}
+
+          {/* Component-rendered content */}
+          <div className="prose prose-sm max-w-none
             prose-headings:font-semibold prose-headings:text-gray-900
             prose-p:text-gray-700 prose-p:leading-relaxed
             prose-a:text-blue-600 prose-a:no-underline hover:prose-a:underline
@@ -85,14 +124,12 @@ export default function SectionBlock({ section, content }: SectionBlockProps) {
             prose-th:bg-gray-50 prose-th:font-semibold
             prose-td:border prose-td:border-gray-200
             prose-img:rounded-lg
-            [&_.cave]:border-l-4 [&_.cave]:border-red-500 [&_.cave]:bg-red-50 [&_.cave]:p-4 [&_.cave]:my-4 [&_.cave]:rounded
-            [&_.merkspruch]:border-l-4 [&_.merkspruch]:border-blue-500 [&_.merkspruch]:bg-blue-50 [&_.merkspruch]:p-4 [&_.merkspruch]:my-4 [&_.merkspruch]:rounded
-            [&_.wichtig]:border-l-4 [&_.wichtig]:border-yellow-400 [&_.wichtig]:bg-yellow-50 [&_.wichtig]:p-4 [&_.wichtig]:my-4 [&_.wichtig]:rounded
-            [&_.leitwort]:font-semibold
-            [&_sup]:text-xs [&_sup]:text-blue-600 [&_sup]:cursor-pointer
-          "
-          dangerouslySetInnerHTML={{ __html: content }}
-        />
+            prose-ul:text-gray-700 prose-ol:text-gray-700
+            prose-li:text-gray-700
+          ">
+            {renderedContent}
+          </div>
+        </div>
       )}
     </section>
   )
